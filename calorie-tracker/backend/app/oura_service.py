@@ -61,7 +61,7 @@ def decrypt_token(token: str) -> str:
 def parse_oura_scopes(scope: str | None) -> set[str]:
     if not scope:
         return set()
-    return {part for part in re.split(r"[\s,]+", scope.strip()) if part}
+    return {part.removeprefix("extapi:") for part in re.split(r"[\s,]+", scope.strip()) if part}
 
 
 def missing_oura_scopes(connection: OuraConnection | None) -> list[str]:

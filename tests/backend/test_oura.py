@@ -1,5 +1,7 @@
 from urllib.parse import parse_qs, urlparse
 
+import pytest
+
 
 def _configure_oura(settings):
     settings.OURA_CLIENT_ID = "oura-client"
@@ -285,12 +287,14 @@ def test_oura_auth_url_requests_richer_scopes(client, register_and_login):
     assert {"daily", "workout", "personal", "heartrate", "tag", "session", "spo2Daily"} <= scopes
 
 
-def test_oura_callback_connects_and_initial_sync_persists_daily_metrics(client, register_and_login, monkeypatch):
+@pytest.mark.parametrize("prefix", ["", "extapi:"])
+def test_oura_callback_connects_and_initial_sync_persists_daily_metrics(client, register_and_login, monkeypatch, prefix):
     from backend.app.settings import settings
 
     _configure_oura(settings)
     headers = register_and_login()
-    _connect_oura(client, headers, monkeypatch)
+    scope = " ".join(prefix + name for name in _token_body()["scope"].split())
+    _connect_oura(client, headers, monkeypatch, scope=scope)
 
     status_response = client.get("/oura/status", headers=headers)
     assert status_response.status_code == 200
